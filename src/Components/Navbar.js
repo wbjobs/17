@@ -47,21 +47,23 @@ function Navbar() {
   );
 
   const toggleMode = () => {
-    if (darkMode) {
-      document.body.classList.remove("dark-mode");
-    } else {
-      document.body.classList.add("dark-mode");
-    }
     setDarkMode(!darkMode);
   };
 
   useEffect(() => {
-    if (!darkMode) {
+    if (darkMode) {
       document.body.classList.add("dark-mode");
     } else {
       document.body.classList.remove("dark-mode");
     }
     localStorage.setItem("darkMode", JSON.stringify(darkMode));
+    // Dispatch storage event so other components in the same tab can sync
+    window.dispatchEvent(
+      new StorageEvent("storage", {
+        key: "darkMode",
+        newValue: JSON.stringify(darkMode),
+      }),
+    );
   }, [darkMode]);
 
   const [expand, setExpand] = useState(false);
