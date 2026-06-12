@@ -20,7 +20,21 @@ function HomePage() {
   function Carousel() {
     const [currentIndex, setCurrentIndex] = useState(0);
     const backGroundImgs = [img1, img2, img3, img4, img5, img6, img7];
-    const darkMode = JSON.parse(localStorage.getItem("isToggled"));
+    const [darkMode, setDarkMode] = useState(
+      JSON.parse(localStorage.getItem("darkMode")) || false,
+    );
+
+    useEffect(() => {
+      const handleStorageChange = (e) => {
+        if (e.key === "darkMode") {
+          setDarkMode(JSON.parse(e.newValue));
+        }
+      };
+      window.addEventListener("storage", handleStorageChange);
+      return () => {
+        window.removeEventListener("storage", handleStorageChange);
+      };
+    }, []);
 
     useEffect(() => {
       const intervalId = setInterval(nextImg, 6000);
@@ -48,7 +62,7 @@ function HomePage() {
     };
 
     return (
-      <div className="clubTitleSection">
+      <div className="clubTitleSection" data-dark-mode={darkMode}>
         {backGroundImgs.map((img, index) => (
           <img
             key={index}

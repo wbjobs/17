@@ -56,7 +56,7 @@ function Navbar() {
   };
 
   useEffect(() => {
-    if (!darkMode) {
+    if (darkMode) {
       document.body.classList.add("dark-mode");
     } else {
       document.body.classList.remove("dark-mode");
