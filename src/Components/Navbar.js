@@ -56,12 +56,16 @@ function Navbar() {
   };
 
   useEffect(() => {
-    if (!darkMode) {
+    if (darkMode) {
       document.body.classList.add("dark-mode");
     } else {
       document.body.classList.remove("dark-mode");
     }
     localStorage.setItem("darkMode", JSON.stringify(darkMode));
+    window.dispatchEvent(new StorageEvent("storage", {
+      key: "darkMode",
+      newValue: JSON.stringify(darkMode),
+    }));
   }, [darkMode]);
 
   const [expand, setExpand] = useState(false);

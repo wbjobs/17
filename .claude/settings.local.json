@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx react-scripts:*)",
+      "Bash(ls node_modules/react/jsx-runtime*)",
+      "Bash(npm install:*)"
+    ]
+  }
+}
