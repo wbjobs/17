@@ -1,5 +1,5 @@
 import "../CSS/Home.css";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import SWECCmap from "../Data/img/location.png";
 import {
   ColFlexDoubleTextRightImageLeft,
@@ -16,79 +16,104 @@ import img7 from "../Data/img/backgroundImg/7.jpg";
 import { links } from "./Utils";
 import Countdown from "./Countdown";
 
-function HomePage() {
-  function Carousel() {
-    const [currentIndex, setCurrentIndex] = useState(0);
-    const backGroundImgs = [img1, img2, img3, img4, img5, img6, img7];
-    const darkMode = JSON.parse(localStorage.getItem("isToggled"));
+const backGroundImgs = [img1, img2, img3, img4, img5, img6, img7];
 
-    useEffect(() => {
-      const intervalId = setInterval(nextImg, 6000);
+function Carousel({ darkMode }) {
+  const [currentIndex, setCurrentIndex] = useState(0);
 
-      return () => clearInterval(intervalId);
-    }, [backGroundImgs]);
-
-    const nextImg = () => {
+  useEffect(() => {
+    const intervalId = setInterval(() => {
       setCurrentIndex((prevIndex) =>
         prevIndex === backGroundImgs.length - 1 ? 0 : prevIndex + 1,
       );
-    };
+    }, 6000);
 
-    const prevImg = () => {
-      setCurrentIndex((prevIndex) =>
-        prevIndex === 0 ? backGroundImgs.length - 1 : prevIndex - 1,
-      );
-    };
+    return () => clearInterval(intervalId);
+  }, []);
 
-    const scrollToSection = (sectionName) => {
-      const sections = document.getElementsByClassName(sectionName);
-      if (sections.length > 0) {
-        sections[0].scrollIntoView({ behavior: "smooth" });
+  const nextImg = () => {
+    setCurrentIndex((prevIndex) =>
+      prevIndex === backGroundImgs.length - 1 ? 0 : prevIndex + 1,
+    );
+  };
+
+  const prevImg = () => {
+    setCurrentIndex((prevIndex) =>
+      prevIndex === 0 ? backGroundImgs.length - 1 : prevIndex - 1,
+    );
+  };
+
+  const scrollToSection = (sectionName) => {
+    const sections = document.getElementsByClassName(sectionName);
+    if (sections.length > 0) {
+      sections[0].scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  return (
+    <div className={`clubTitleSection ${darkMode ? "dark-mode" : ""}`}>
+      {backGroundImgs.map((img, index) => (
+        <img
+          key={index}
+          src={img}
+          alt={`Background ${index}`}
+          className={`background-img ${index === currentIndex ? "" : "hide"}`}
+        />
+      ))}
+
+      <div className="title-buttons-container">
+        <button onClick={prevImg} className="prevImgButton">
+          <span className="material-symbols-outlined">navigate_before</span>
+        </button>
+
+        <button onClick={nextImg} className="nextImgButton">
+          <span className="material-symbols-outlined">navigate_next</span>
+        </button>
+      </div>
+
+      <div className="club-introduction-container">
+        <h1>Software Engineering Career Club</h1>
+        <p>at the University of Washington</p>
+        <button
+          className="club-introduction-container-button"
+          onClick={() => scrollToSection("whyJoinUs")}
+        >
+          Learn More
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function InstagramPostsWidget() {
+  return <BeholdWidget feedId={links.config.beholdFeedId} />;
+}
+
+function HomePage() {
+  const [darkMode, setDarkMode] = useState(
+    JSON.parse(localStorage.getItem("darkMode")) || false,
+  );
+
+  useEffect(() => {
+    const handleStorageChange = (e) => {
+      if (e.key === "darkMode") {
+        setDarkMode(JSON.parse(e.newValue));
       }
     };
-
-    return (
-      <div className="clubTitleSection">
-        {backGroundImgs.map((img, index) => (
-          <img
-            key={index}
-            src={img}
-            alt={`Background ${index}`}
-            className={`background-img ${index === currentIndex ? "" : "hide"}`}
-          />
-        ))}
-
-        <div className="title-buttons-container">
-          <button onClick={prevImg} className="prevImgButton">
-            <span className="material-symbols-outlined">navigate_before</span>
-          </button>
-
-          <button onClick={nextImg} className="nextImgButton">
-            <span className="material-symbols-outlined">navigate_next</span>
-          </button>
-        </div>
-
-        <div className="club-introduction-container">
-          <h1>Software Engineering Career Club</h1>
-          <p>at the University of Washington</p>
-          <button
-            className="club-introduction-container-button"
-            onClick={() => scrollToSection("whyJoinUs")}
-          >
-            Learn More
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  function InstagramPostsWidget() {
-    return <BeholdWidget feedId={links.config.beholdFeedId} />;
-  }
+    const handleDarkModeChange = (e) => {
+      setDarkMode(e.detail);
+    };
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("darkModeChange", handleDarkModeChange);
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("darkModeChange", handleDarkModeChange);
+    };
+  }, []);
 
   return (
     <div>
-      <Carousel />
+      <Carousel darkMode={darkMode} />
       <Countdown eventDate={links.event.eventDate} eventName={links.event.eventName} />
 
       <div className="mainPage-body">

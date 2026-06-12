@@ -47,16 +47,14 @@ function Navbar() {
   );
 
   const toggleMode = () => {
-    if (darkMode) {
-      document.body.classList.remove("dark-mode");
-    } else {
-      document.body.classList.add("dark-mode");
-    }
     setDarkMode(!darkMode);
+    window.dispatchEvent(
+      new CustomEvent("darkModeChange", { detail: !darkMode }),
+    );
   };
 
   useEffect(() => {
-    if (!darkMode) {
+    if (darkMode) {
       document.body.classList.add("dark-mode");
     } else {
       document.body.classList.remove("dark-mode");
@@ -77,11 +75,9 @@ function Navbar() {
   const [animate, setAnimate] = useState(false);
 
   const handleLogoClick = () => {
-    // maintain previous functionality
     closeExpand();
-    // animation part
     setAnimate(true);
-    setTimeout(() => setAnimate(false), 500)
+    setTimeout(() => setAnimate(false), 500);
   }
 
   return (
